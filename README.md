@@ -1,6 +1,6 @@
 
 
-\# ThermoExhume
+# ThermoExhume
 
 
 
@@ -8,7 +8,7 @@ A Python package for DEM-based local relief correction and thermochronological e
 
 
 
-\## Project overview
+## Overview
 
 
 
@@ -16,7 +16,7 @@ ThermoExhume aims to provide a reproducible and modular framework for calculatin
 
 
 
-\## Main components
+## Main components
 
 
 
@@ -44,7 +44,7 @@ ThermoExhume aims to provide a reproducible and modular framework for calculatin
 
 
 
-\## Development status
+## Development status
 
 
 
@@ -52,7 +52,7 @@ Early development.
 
 
 
-\## Repository structure
+## Repository structure
 
 
 
