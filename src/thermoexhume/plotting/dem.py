@@ -5,6 +5,8 @@ from rasterio.plot import plotting_extent
 from pyproj import Transformer, CRS
 from matplotlib.ticker import FormatStrFormatter
 from .map_elements import add_map_elements
+from .styles import SYSTEM_STYLES
+
 
 
 def plot_dem_with_samples(
@@ -14,6 +16,7 @@ def plot_dem_with_samples(
     cmap="terrain",
     sample_color="red",
     sample_size=45,
+    show_system_symbols=True,
     title="DEM and Thermochronological Sample Locations",
 ):
     """
@@ -30,9 +33,13 @@ def plot_dem_with_samples(
     cmap : str, optional
         Matplotlib colormap for elevation.
     sample_color : str, optional
-        Colour of sample markers.
-    sample_size : int, optional
+        Common marker colour for all thermochronological systems.
+        sample_size : int, optional
         Marker size.
+    show_system_symbols : bool, optional
+        If True, display different marker symbols for each
+        thermochronological system. If False, use a common
+        circular marker. Default is True.
     title : str, optional
         Plot title.
 
@@ -42,7 +49,11 @@ def plot_dem_with_samples(
         Matplotlib figure and axes.
     """
 
-    required_columns = ["latitude_dd", "longitude_dd"]
+    required_columns = [
+        "latitude_dd",
+        "longitude_dd",
+        "system_code",
+    ]
 
     missing = [
         col for col in required_columns
@@ -51,6 +62,17 @@ def plot_dem_with_samples(
 
     if missing:
         raise ValueError(f"Missing required columns: {missing}")
+
+    valid_codes = set(SYSTEM_STYLES)
+
+    unknown_codes = set(sample_data["system_code"].dropna().unique()) - valid_codes
+
+    if sample_data["system_code"].isna().any() or unknown_codes:
+        raise ValueError(
+            f"Invalid or missing system codes. "
+            f"Expected codes: {sorted(valid_codes)}. "
+            f"Unknown codes: {unknown_codes}"
+        )
 
     with rasterio.open(dem_path) as src:
         dem = src.read(1, masked=True)
@@ -77,16 +99,42 @@ def plot_dem_with_samples(
         cmap=cmap,
     )
 
-    ax.scatter(
-        sample_x,
-        sample_y,
-        color=sample_color,
-        edgecolor="black",
-        linewidth=0.7,
-        s=sample_size,
-        label="Thermochronological samples",
-        zorder=3,
-    )
+    if show_system_symbols:
+
+        # Different marker symbols for each thermochronological system
+        for code, style in SYSTEM_STYLES.items():
+
+            mask = sample_data["system_code"] == code
+
+            if mask.any():
+                ax.scatter(
+                    sample_x[mask.to_numpy()],
+                    sample_y[mask.to_numpy()],
+                    marker=style["marker"],
+                    s=sample_size,
+                    color=sample_color,
+                    edgecolor="black",
+                    linewidth=0.7,
+                    label=style["name"],
+                    zorder=3,
+                )
+
+    else:
+
+        # Use a common circular marker for all samples
+        ax.scatter(
+            sample_x,
+            sample_y,
+            marker="o",
+            s=sample_size,
+            color=sample_color,
+            edgecolor="black",
+            linewidth=0.7,
+            label="Thermochronological samples",
+            zorder=3,
+        )
+
+
 
     cbar = fig.colorbar(image, ax=ax, shrink=0.75, pad=0.03)
     cbar.set_label("Elevation (m)", fontsize=12)
