@@ -170,6 +170,37 @@ print(thermoexhume.__file__)
 
 The output should point to the local ThermoExhume source directory.
 
+### 5.1 Install ThermoExhume in Editable Mode
+
+After activating the Conda environment, install ThermoExhume in editable mode from the repository root:
+
+```bash
+python -m pip install -e .
+```
+
+Editable installation allows Python to import the package directly from the local source directory (`src/thermoexhume/`). Consequently, modifications to existing Python modules are immediately available without reinstalling the package.
+
+**When is reinstallation required?**
+
+Reinstallation is generally not required when:
+- Pulling the latest changes from the `main` branch.
+- Switching between development branches.
+- Creating or modifying Python modules.
+- Editing existing Python functions or classes.
+
+Reinstallation may be required when:
+- Setting up a new Python environment.
+- Modifying package installation configuration in `pyproject.toml`.
+- Adding or changing package dependencies.
+
+If new dependencies are added, update the environment using:
+
+```bash
+python -m pip install -e .
+```
+
+Contributors should ensure that the correct Conda environment is activated before installing or importing ThermoExhume.
+
 ## 6. Update the Local Main Branch
 
 Before starting a new development task, always ensure that your local `main` branch is up to date with the latest version on GitHub.
