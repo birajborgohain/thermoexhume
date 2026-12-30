@@ -16,7 +16,9 @@ dependencies = [
     "rasterio",
     "geopandas",
     "pyproj",
-    "matplotlib"
+    "matplotlib",
+    "adjusttext>=1.4.0",
+    "openpyxl>=3.1.5",
 ]
 
 [project.optional-dependencies]
@@ -27,9 +29,17 @@ dev = [
     "jupyter",
     "build"
 ]
+notebooks = [
+    "jupyterlab>=4.6.7",
+]
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[dependency-groups]
+dev = [
+    "pytest-cov>=7.1.0",
+]

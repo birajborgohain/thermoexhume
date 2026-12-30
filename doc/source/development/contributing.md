@@ -1,69 +1,62 @@
-
 # Contributing to ThermoExhume
 
 Thank you for your interest in contributing to **ThermoExhume**. Contributions from researchers, developers, and the scientific community are welcome.
 
-This guide describes the recommended development workflow for contributing to ThermoExhume, including setting up the repository, working with Git and GitHub, developing Python modules, writing documentation, testing code, and submitting Pull Requests.
+This guide describes the recommended workflow for setting up the project, managing Python dependencies with `uv`, developing features, testing changes, using Git and GitHub, and submitting Pull Requests (PRs). It is written for contributors who may be new to collaborative Python package development.
 
-The guide is written for contributors who may be new to Git, GitHub, and collaborative Python package development.
+## 1. Development workflow at a glance
 
-## 1. Development Workflow
+ThermoExhume uses Git and GitHub for version control. The `main` branch is the primary integration branch and should contain reviewed, tested changes. Contributors should work on separate branches and submit changes through Pull Requests.
 
-ThermoExhume uses Git and GitHub for version control and collaborative development. All development work should be carried out in separate branches, while the `main` branch is maintained as the stable and tested version of the package.
+The standard workflow is:
 
-The general contribution workflow is:
+1. Install Git, Python, `uv`, and (optionally) VS Code.
+2. Clone the ThermoExhume repository.
+3. Create and synchronize the local project environment with `uv`.
+4. Open the project in VS Code and select the project's `.venv` interpreter.
+5. Update the local `main` branch.
+6. Create a descriptive feature, bug-fix, test, documentation, or refactoring branch.
+7. Develop the change and add or update tests and documentation.
+8. Add any new dependencies through `uv`.
+9. Run tests and inspect the Git changes.
+10. Commit and push the development branch.
+11. Open a Pull Request targeting `main`.
+12. Address review comments and push any required updates.
+13. After the PR is merged, update the local `main` branch.
 
-1. Clone the ThermoExhume repository from GitHub.
-2. Set up the local Python development environment.
-3. Open the repository in Visual Studio Code (VS Code).
-4. Update the local `main` branch.
-5. Create a new branch for your specific contribution.
-6. Develop or modify Python modules, tests, or documentation.
-7. Test your changes locally.
-8. Commit and push your changes to GitHub.
-9. Submit a Pull Request (PR) targeting the `main` branch.
-10. The project maintainer reviews the contribution and provides feedback if necessary.
-11. Once the changes are approved and considered ready, the maintainer merges the Pull Request into `main`.
+**Important:** Do not develop directly on `main`. Do not commit API keys, passwords, private data, local environment folders, or generated outputs.
 
-**Important:** Contributors should not make direct changes or push commits to the `main` branch. All contributions must be submitted through Pull Requests.
+## 2. Required software
 
-## 2. Install the Required Software
+Install the following tools before starting:
 
-Before contributing, ensure that the following software is installed:
+- **Git** — version control.
+- **Python** — Python 3.12 is the current development environment. The package metadata specifies Python 3.10 or newer; use the version recommended by the project for development and testing.
+- **uv** — project, dependency, and lockfile management.
+- **GitHub account** — required to access the repository and submit Pull Requests.
+- **Visual Studio Code (VS Code)** — recommended code editor; another editor may also be used.
 
-- **Git:** Version control system for tracking changes.
-- **GitHub account:** Required to access the ThermoExhume repository and submit contributions.
-- **Python:** Python 3.12 is the current development environment.
-- **Visual Studio Code (VS Code):** Recommended code editor.
-- **Conda or another Python environment manager:** Recommended for managing dependencies and isolated development environments.
+Installation resources:
 
-Useful installation resources:
+- Git: <https://git-scm.com/downloads>
+- Python: <https://www.python.org/downloads/>
+- uv: <https://docs.astral.sh/uv/getting-started/installation/>
+- GitHub: <https://github.com/>
+- VS Code: <https://code.visualstudio.com/>
 
-- Git: https://git-scm.com/downloads
-- GitHub: https://github.com/
-- Python: https://www.python.org/downloads/
-- VS Code: https://code.visualstudio.com/
-- Miniconda: https://docs.conda.io/en/latest/miniconda.html
-
-After installing Git, verify the installation in the terminal:
+Verify the installations:
 
 ```bash
 git --version
+python3 --version
+uv --version
 ```
 
-Verify Python:
+If you use a terminal where `python` is the Python 3 command, `python --version` is also suitable.
 
-```bash
-python --version
-```
+## 3. Clone the repository
 
-## 3. Clone the ThermoExhume Repository
-
-The first step is to download a local copy of the ThermoExhume repository from GitHub.
-
-Open a terminal and navigate to the directory where you want to store the project.
-
-For example:
+Choose a directory in which to keep your development projects:
 
 ```bash
 cd ~/Documents
@@ -73,583 +66,613 @@ Clone the repository:
 
 ```bash
 git clone https://github.com/birajborgohain/thermoexhume.git
-```
-
-This downloads the repository, including its files, directory structure, and Git version-control history.
-
-Navigate into the project directory:
-
-```bash
 cd thermoexhume
 ```
 
-Check the available branches:
+Check the available branches and current branch:
 
 ```bash
 git branch -a
-```
-
-Switch to the `main` branch:
-
-```bash
-git switch main
-```
-
-Check the current branch:
-
-```bash
 git branch --show-current
 ```
 
-The output should be:
-
-```text
-main
-```
-
-The local repository is now ready for development.
-
-## 4. Open the Project in Visual Studio Code
-
-Open the ThermoExhume project in VS Code.
-
-From the terminal:
-
-```bash
-code .
-```
-
-Alternatively:
-
-1. Open Visual Studio Code.
-2. Select **File → Open Folder**.
-3. Navigate to the cloned `thermoexhume` directory.
-4. Select the project folder.
-
-The repository structure will appear in the VS Code Explorer panel.
-
-The integrated terminal can be opened using:
-
-**Terminal → New Terminal**
-
-All Git commands described in this guide can be executed from the VS Code terminal.
-
-## 5. Set Up the Python Development Environment
-
-It is recommended to use a separate Python environment for ThermoExhume development.
-
-For example, using Conda:
-
-```bash
-conda create -n thermoexhume python=3.12
-```
-
-Activate the environment:
-
-```bash
-conda activate thermoexhume
-```
-
-Install ThermoExhume in editable development mode:
-
-```bash
-python -m pip install -e ".[dev]"
-```
-
-Editable installation allows changes made to the source code to be reflected in the installed package without reinstalling it after every modification.
-
-If the optional development dependencies are not yet defined in `pyproject.toml`, install the package and development tools separately according to the project's dependency instructions.
-
-Verify that the package can be imported:
-
-```python
-import thermoexhume
-
-print(thermoexhume.__file__)
-```
-
-The output should point to the local ThermoExhume source directory.
-
-### 5.1 Install ThermoExhume in Editable Mode
-
-After activating the Conda environment, install ThermoExhume in editable mode from the repository root:
-
-```bash
-python -m pip install -e .
-```
-
-Editable installation allows Python to import the package directly from the local source directory (`src/thermoexhume/`). Consequently, modifications to existing Python modules are immediately available without reinstalling the package.
-
-**When is reinstallation required?**
-
-Reinstallation is generally not required when:
-- Pulling the latest changes from the `main` branch.
-- Switching between development branches.
-- Creating or modifying Python modules.
-- Editing existing Python functions or classes.
-
-Reinstallation may be required when:
-- Setting up a new Python environment.
-- Modifying package installation configuration in `pyproject.toml`.
-- Adding or changing package dependencies.
-
-If new dependencies are added, update the environment using:
-
-```bash
-python -m pip install -e .
-```
-
-Contributors should ensure that the correct Conda environment is activated before installing or importing ThermoExhume.
-
-## 6. Update the Local Main Branch
-
-Before starting a new development task, always ensure that your local `main` branch is up to date with the latest version on GitHub.
-
-First, switch to `main`:
+Switch to `main`:
 
 ```bash
 git switch main
 ```
 
-Download the latest changes from GitHub:
+If you do not have permission to push to the project repository, fork the repository on GitHub, clone your fork, and configure the original repository as the `upstream` remote. In that case, use your fork as `origin` when pushing your branch.
+
+## 4. Set up the Python environment with uv
+
+ThermoExhume uses `pyproject.toml` to declare project metadata and dependencies, and `uv.lock` to record the resolved dependency versions. These files should be committed to Git and kept synchronized.
+
+From the repository root, create or synchronize the project environment and install the package with all optional dependency groups:
 
 ```bash
-git pull origin main
+uv sync --all-extras
 ```
 
-This synchronizes your local `main` branch with the remote GitHub repository.
+This command creates a project-local virtual environment named `.venv` if one does not already exist, installs the project and its declared dependencies, and uses `uv.lock` to reproduce the resolved environment.
 
-**Important:** Start new development branches from the latest `main` branch. This reduces the possibility of conflicts and ensures that your contribution is based on the latest stable version.
+Check the Python interpreter used by the project:
 
-## 7. Create a New Development Branch
+```bash
+uv run python --version
+uv run python -c "import thermoexhume; print(thermoexhume.__file__)"
+```
 
-Do not develop directly on `main`. Instead, create a separate branch for each independent task.
+Run commands through `uv run` to ensure that they use the project environment:
 
-Branches should have descriptive names indicating the type of contribution.
+```bash
+uv run pytest
+```
 
-The following naming conventions are recommended:
+### 4.1 Why use uv?
 
-| Branch prefix | Purpose | Example |
+`uv` provides a consistent way to manage dependencies and reproduce the development environment across computers.
+
+The main project files are:
+
+| File | Purpose | Track in Git? |
 |---|---|---|
-| `feature/` | Developing new functionality or Python modules | `feature/dem-processing` |
-| `bugfix/` | Fixing errors in existing modules | `bugfix/raster-nodata` |
-| `docs/` | Creating or editing documentation | `docs/update-installation-guide` |
-| `tests/` | Adding or improving tests | `tests/dem-validation` |
-| `refactor/` | Improving existing code without changing its functionality | `refactor/relief-module` |
+| `pyproject.toml` | Project metadata and declared dependencies | Yes |
+| `uv.lock` | Exact resolved dependency versions | Yes |
+| `.venv/` | Local virtual environment containing installed packages | No |
 
-### Creating a branch using the VS Code terminal
+Do not commit `.venv/`. It is machine-specific and can be recreated from `pyproject.toml` and `uv.lock`.
 
-Make sure you are on the updated `main` branch:
+### 4.2 Install only selected dependency groups
+
+For a standard development setup, the project can be synchronized with all extras:
+
+```bash
+uv sync --all-extras
+```
+
+If you only need a particular optional group, use the appropriate extra. For example:
+
+```bash
+uv sync --extra dev
+uv sync --extra notebooks
+```
+
+The `dev` group contains development tools such as pytest and Ruff. The `notebooks` extra contains Jupyter-related tools. The exact groups are defined in `pyproject.toml`.
+
+### 4.3 Select the interpreter in VS Code
+
+1. Open the repository folder in VS Code.
+2. Press `Cmd + Shift + P` on macOS, or `Ctrl + Shift + P` on Windows/Linux.
+3. Select **Python: Select Interpreter**.
+4. Select the interpreter located at:
+
+   ```text
+   thermoexhume/.venv/bin/python
+   ```
+
+5. For a Jupyter notebook, select the matching `.venv` Python kernel.
+
+On Windows, the interpreter is typically located at `.venv\Scripts\python.exe`.
+
+If VS Code does not show the environment, restart VS Code or use **Enter interpreter path** to select it.
+
+## 5. Update the local main branch
+
+Before starting a new task, update the local `main` branch:
 
 ```bash
 git switch main
 git pull origin main
 ```
 
-Create a new branch for your task.
+If you are working from a fork, update from the upstream repository instead:
 
-For example, to develop a DEM-processing module:
+```bash
+git fetch upstream
+git switch main
+git merge upstream/main
+```
+
+Synchronize the project environment after pulling changes that modify dependencies:
+
+```bash
+uv sync --all-extras
+```
+
+Start each new task from the latest `main` branch. This helps reduce merge conflicts and ensures that the work is based on the latest integrated version.
+
+## 6. Create a development branch
+
+Create a separate branch for each independent task. Use a descriptive name that indicates the purpose of the work.
+
+| Prefix | Purpose | Example |
+|---|---|---|
+| `feature/` | New functionality or modules | `feature/dem-processing` |
+| `bugfix/` | Bug fixes | `bugfix/raster-nodata` |
+| `docs/` | Documentation | `docs/update-installation-guide` |
+| `tests/` | Test additions or improvements | `tests/dem-validation` |
+| `refactor/` | Code restructuring without intended behaviour changes | `refactor/relief-module` |
+
+Create and switch to a new branch:
+
+```bash
+git switch -c feature/short-description
+```
+
+For example:
 
 ```bash
 git switch -c feature/dem-processing
 ```
 
-To work on documentation:
-
-```bash
-git switch -c docs/update-installation-guide
-```
-
-To develop unit tests:
-
-```bash
-git switch -c tests/dem-validation
-```
-
-Verify the active branch:
+Confirm the active branch:
 
 ```bash
 git branch --show-current
 ```
 
-You are now working on your development branch. Changes made in this branch will not directly modify the `main` branch.
+The new branch is based on the branch currently checked out. Therefore, make sure you have updated `main` before creating it.
 
-### Creating a branch using VS Code
+## 7. Develop the feature
 
-You can also create branches using the VS Code graphical interface:
+Follow the existing package structure when adding or modifying code. The main Python package is under `src/thermoexhume/`.
 
-1. Open the Source Control panel.
-2. Click the current branch name in the bottom-left status bar.
-3. Select **Create new branch**.
-4. Enter a descriptive branch name, such as `feature/dem-processing`.
-5. Select `main` as the starting branch when prompted.
+Typical contributions include:
 
-VS Code will automatically switch to the newly created branch.
-
-## 8. Develop Python Modules, Tests, or Documentation
-
-After creating your development branch, you can begin working on the assigned task.
-
-Depending on the contribution, changes may involve:
-
-- Developing a new Python module.
-- Improving an existing Python module.
-- Implementing or modifying scientific algorithms.
+- Adding a new Python module or component.
+- Improving an existing function or class.
+- Implementing or modifying a scientific algorithm.
 - Adding unit tests.
-- Fixing bugs.
-- Improving documentation and tutorials.
-- Updating examples and Jupyter notebooks.
+- Fixing bugs or improving error handling.
+- Improving documentation, examples, or Jupyter notebooks.
 
-For example, if you are developing a new DEM-processing module, the changes may involve:
+For example, a DEM-related feature may involve:
 
 ```text
 src/
 └── thermoexhume/
     └── relief/
         └── dem.py
-```
 
-If you are adding tests:
-
-```text
 tests/
 └── relief/
     └── test_dem.py
 ```
 
-If you are updating documentation:
+Follow the existing naming conventions and module organization. Add tests for new functionality rather than relying only on manual testing.
 
-```text
-doc/
-└── source/
-    └── user_guide/
-        └── dem_processing.md
-```
+### 7.1 Python and scientific coding standards
 
-Follow the existing project structure and coding conventions when introducing new files.
-
-### 8.1 Python Coding Standards
-
-Contributors should follow standard Python development practices:
+Contributors should:
 
 - Use clear, descriptive names for modules, functions, classes, and variables.
-- Follow PEP 8 conventions for Python code.
-- Write docstrings for public functions and classes.
-- Use meaningful comments where the implementation requires scientific or computational explanation.
-- Include type hints where appropriate.
-- Avoid unnecessary duplication of code.
+- Follow PEP 8 conventions.
+- Add docstrings to public functions and classes.
+- Use type hints where appropriate.
+- Avoid unnecessary code duplication.
 - Keep scientific calculations modular and reusable.
-- Document equations, assumptions, units, and numerical methods used in scientific algorithms.
+- Explain scientific assumptions, equations, units, and numerical methods.
+- Handle invalid inputs and expected failure conditions clearly.
 
-For scientific functions, docstrings should preferably describe:
+For scientific functions, docstrings should describe the purpose, parameters and units, expected data types and dimensions, method or formulation, return values and units, and relevant scientific references.
 
-- Purpose of the function.
-- Input parameters and their units.
-- Expected input data types and dimensions.
-- Mathematical formulation or scientific method.
-- Returned values and their units.
-- References to relevant scientific publications, where applicable.
+### 7.2 Documentation standards
 
-### 8.2 Documentation Standards
+Write documentation in Markdown (`.md`) and follow the existing documentation structure.
 
-Documentation contributions should be written in Markdown (`.md`) and follow the existing Sphinx and MyST documentation structure.
-
-When documenting scientific methods:
+When documenting a scientific method:
 
 - Explain the scientific background.
-- Describe the underlying mathematical equations.
-- Define variables and units.
-- Provide relevant scientific references.
+- Describe the equations and define all variables.
+- State units and assumptions.
+- Cite relevant scientific publications.
 - Include practical examples where possible.
-- Ensure that code examples are consistent with the current package API.
+- Ensure that code examples match the current package API.
 
-## 9. Test Your Changes Locally
+## 8. Manage dependencies with uv
 
-Before submitting a Pull Request, test your contribution.
+**Do not rely on installing a package manually into the environment.** If a package is required by the ThermoExhume source code or a supported project workflow, declare it in `pyproject.toml` using `uv`.
 
-For Python modules, use `pytest` to run the test suite.
+This keeps the dependency declaration and lockfile synchronized.
 
-Run all tests:
+### 8.1 Add a core dependency
 
-```bash
-pytest
-```
-
-To run a specific test module:
+Use a core dependency when it is required for normal package functionality:
 
 ```bash
-pytest tests/relief/test_dem.py
+uv add package-name
 ```
 
-If you are adding a new module, include appropriate unit tests covering:
+For example:
+
+```bash
+uv add adjustText
+```
+
+This updates `pyproject.toml` and `uv.lock`, and installs the dependency in the project environment.
+
+### 8.2 Add a development dependency
+
+Use a development dependency for tools needed to test, lint, build, or maintain the package but not to use its core functionality:
+
+```bash
+uv add --dev package-name
+```
+
+For example:
+
+```bash
+uv add --dev pytest-cov
+```
+
+### 8.3 Add an optional dependency
+
+Use an optional dependency for a feature or workflow that users may choose to install separately:
+
+```bash
+uv add --optional notebooks package-name
+```
+
+For example:
+
+```bash
+uv add --optional notebooks jupyterlab
+```
+
+The optional group name must match the group defined in `pyproject.toml`.
+
+### 8.4 Synchronize and verify dependencies
+
+After changing dependencies, synchronize the environment:
+
+```bash
+uv sync --all-extras
+```
+
+Check the dependency changes:
+
+```bash
+git diff -- pyproject.toml uv.lock
+```
+
+Run the test suite:
+
+```bash
+uv run pytest
+```
+
+**Important dependency-management principles:**
+
+- Installing a package with `pip install` or `conda install` does not automatically add it to `pyproject.toml`.
+- `uv add` is the recommended way to declare a new project dependency.
+- Do not copy every package from a local environment into the project dependencies. Some installed packages may be unrelated to ThermoExhume.
+- Do not manually edit `uv.lock`; let `uv` update it.
+- Commit both `pyproject.toml` and `uv.lock` whenever dependency changes are part of the contribution.
+- If a package is imported by the package during normal use, it generally belongs in core dependencies. If it is only needed for tests or development, use the development group.
+
+## 9. Test your changes locally
+
+Run the complete test suite before submitting a Pull Request:
+
+```bash
+uv run pytest
+```
+
+Run a specific test module when working on a particular component:
+
+```bash
+uv run pytest tests/relief/test_dem.py
+```
+
+To generate a coverage report:
+
+```bash
+uv run pytest --cov=thermoexhume --cov-report=term-missing
+```
+
+When adding a new module, tests should cover, as appropriate:
 
 - Normal input conditions.
 - Boundary conditions.
 - Invalid inputs.
-- Missing or nodata values, where applicable.
+- Missing values and nodata handling.
 - Expected numerical results.
+- Error handling and failure conditions.
 
-For scientific algorithms, verify that numerical outputs are physically meaningful and consistent with the documented equations and assumptions.
+For scientific algorithms, check that numerical results are physically meaningful and consistent with the documented equations, units, and assumptions.
 
-For documentation changes, build the Sphinx website locally:
-
-```bash
-sphinx-build -E -a -b html doc/source doc/build/html
-```
-
-Open the generated website:
+Run Ruff to check code style:
 
 ```bash
-open doc/build/html/index.html
+uv run ruff check .
 ```
 
-Check that the pages, equations, references, navigation, and code examples render correctly.
+If the project documentation has a configured build command, build it locally and check that pages, equations, references, navigation, and code examples render correctly. Follow the documentation instructions in the repository.
 
-Do not submit code that has not been tested to the extent appropriate for the contribution.
+Do not submit code that has not been tested to the extent appropriate for the contribution. Report any known test failures in the Pull Request rather than claiming that all tests pass.
 
-## 10. Review Your Changes Using Git
+## 10. Review changes and check files before committing
 
-After development, check which files have been modified:
+Check the working tree:
 
 ```bash
 git status
 ```
 
-View the changes:
+Review the changes:
 
 ```bash
 git diff
-```
-
-To see a summary of modified files:
-
-```bash
 git diff --stat
 ```
 
-Ensure that only files relevant to your contribution are included.
+If dependencies changed, specifically inspect:
 
-Do not commit temporary files, generated build outputs, Python cache files, local environment files, or private data.
+```bash
+git diff -- pyproject.toml uv.lock
+```
 
-## 11. Commit Your Changes
+Make sure that only files relevant to the task are included. Do not commit:
 
-Once the changes are ready and tested, stage the relevant files.
+- `.venv/` or other local virtual environments.
+- `__pycache__/`, `.pyc` files, or generated package/build directories.
+- Local editor settings unless the project explicitly intends to share them.
+- API keys, passwords, tokens, or other credentials.
+- Private or sensitive datasets.
+- Large generated DEMs, raster files, or analysis outputs unless explicitly approved for version control.
 
-For example, to add a new DEM module and its tests:
+For OpenTopography, keep the local API key file out of Git. Never paste an API key into source code, notebooks, issue reports, or Pull Requests. Check `.gitignore` before staging files.
+
+## 11. Stage and commit your changes
+
+Stage only the files relevant to the contribution. For example:
 
 ```bash
 git add src/thermoexhume/relief/dem.py
 git add tests/relief/test_dem.py
+git add pyproject.toml uv.lock
 ```
 
-Alternatively, stage all intended changes:
+Only stage `pyproject.toml` and `uv.lock` if they were changed as part of the contribution.
 
-```bash
-git add .
-```
-
-Review the staged changes:
+Review what is staged:
 
 ```bash
 git status
 git diff --cached
 ```
 
-Commit the changes with a descriptive message:
+Commit with a concise, descriptive message:
 
 ```bash
-git commit -m "Implement DEM processing module"
+git commit -m "Add DEM processing functionality"
 ```
 
 Other examples:
 
 ```bash
-git commit -m "Add unit tests for DEM processing"
+git commit -m "Add tests for DEM validation"
+git commit -m "Fix raster nodata handling"
+git commit -m "Update installation documentation"
+git commit -m "Add dependency for sample label plotting"
 ```
 
-```bash
-git commit -m "Improve local relief documentation"
-```
+Avoid using `git add .` unless you have carefully checked the working tree and confirmed that no credentials, private data, or generated files will be staged.
 
-Commit messages should briefly describe what was changed.
-
-## 12. Push Your Development Branch to GitHub
-
-After committing, push your branch to GitHub.
+## 12. Push the development branch to GitHub
 
 For the first push of a new branch:
 
 ```bash
-git push -u origin feature/dem-processing
+git push -u origin feature/short-description
 ```
 
-For subsequent pushes:
+For subsequent pushes to the same branch:
 
 ```bash
 git push
 ```
 
-Replace `feature/dem-processing` with the actual name of your branch.
+Replace `feature/short-description` with the actual branch name.
 
-Your changes are now available on GitHub, but they have not yet been incorporated into `main`.
+Pushing a branch does not merge it into `main`. The changes remain isolated until a Pull Request is reviewed and merged.
 
 ## 13. Create a Pull Request
 
-A Pull Request (PR) is used to propose changes from a development branch into the stable `main` branch.
+After pushing the branch:
 
-After pushing your branch:
-
-1. Open the ThermoExhume GitHub repository:
-   https://github.com/birajborgohain/thermoexhume
-2. Navigate to **Pull requests**.
+1. Open the ThermoExhume repository: <https://github.com/birajborgohain/thermoexhume>
+2. Select **Pull requests**.
 3. Click **New pull request**.
-4. Select the correct source and destination branches.
+4. Select the correct branches:
+   - **Base:** `main`
+   - **Compare:** your development branch, for example `feature/dem-processing`
+5. Confirm the direction is:
 
-For example:
+   ```text
+   feature/dem-processing  →  main
+   ```
 
-- **Base:** `main`
-- **Compare:** `feature/dem-processing`
+6. Click **Create pull request**.
+7. Add a clear title and description.
 
-The direction should be:
+### 13.1 Suggested Pull Request description
 
-```text
-feature/dem-processing  →  main
-```
+A useful Pull Request description should include:
 
-5. Click **Create pull request**.
-6. Enter a descriptive title and provide a summary of the contribution.
+- **Purpose:** What problem does the contribution solve?
+- **Changes:** Which modules, functions, tests, dependencies, or documentation were added or modified?
+- **Scientific method:** Which equations, assumptions, or algorithms were implemented, where relevant?
+- **Dependencies:** Were any packages added, removed, or changed? If so, were `pyproject.toml` and `uv.lock` updated?
+- **Testing:** Which tests and checks were run, and what were the results?
+- **References:** Which scientific publications or technical resources support the implementation?
 
-### Suggested Pull Request Description
+Example:
 
-A Pull Request should include:
-
-- **Purpose:** What is the objective of the contribution?
-- **Changes:** Which modules, functions, tests, or documentation files were added or modified?
-- **Scientific method:** What equations, assumptions, or algorithms were implemented, where relevant?
-- **Testing:** Which tests were performed, and did they pass?
-- **References:** Include relevant scientific publications where applicable.
-
-For example:
-
-**Title:** Implement DEM processing module
+**Title:** Add DEM processing functionality
 
 **Description:**
 
-This Pull Request introduces a DEM-processing module for ThermoExhume.
+This Pull Request introduces DEM-processing functionality to ThermoExhume.
 
 Changes include:
-- Addition of the DEM-processing functionality.
+- Addition of the DEM-processing module.
 - Handling of raster metadata and nodata values.
 - Addition of unit tests for DEM input and validation.
-- Verification of the module using the local test suite.
+- Updates to documentation and examples.
 
-Tests performed:
-- `pytest tests/relief/test_dem.py`
+Testing:
+- `uv run pytest`
+- `uv run ruff check .`
 
-## 14. Code Review and Merging
+## 14. Code review and responding to feedback
 
-All Pull Requests targeting `main` will be reviewed by the ThermoExhume project maintainer.
+The project maintainer reviews Pull Requests targeting `main`. The review may include:
 
-The review process may include:
+1. Code structure and implementation.
+2. Scientific methodology and numerical assumptions.
+3. Input validation and error handling.
+4. Unit tests and numerical results.
+5. Documentation and examples.
+6. Dependency changes and reproducibility.
 
-1. Checking the code structure and implementation.
-2. Reviewing the scientific methodology and numerical assumptions.
-3. Checking input validation and error handling.
-4. Reviewing unit tests and numerical results.
-5. Checking documentation and examples.
-6. Requesting modifications or improvements where necessary.
-
-The contributor may be asked to make additional changes.
-
-To update an existing Pull Request, simply modify the code, commit the changes, and push them to the same development branch:
+A contributor may be asked to make changes. To update an existing Pull Request, continue working on the same development branch, then commit and push the updates:
 
 ```bash
-git add .
+git add relevant/files
 git commit -m "Address review comments"
 git push
 ```
 
 The new commits will automatically appear in the existing Pull Request.
 
-Once the changes have been reviewed and are considered ready, the project maintainer will approve and merge the Pull Request into `main`.
+The project maintainer is responsible for approving and merging contributions unless the contributor has explicitly been authorized to do so.
 
-**Contributors should not merge their own Pull Requests unless explicitly authorized by the project maintainer.**
+## 15. Update the local repository after a Pull Request is merged
 
-## 15. Update Your Local Repository After Merging
-
-After your Pull Request has been merged, update your local `main` branch.
-
-First, switch to `main`:
+After the Pull Request has been merged, update your local `main` branch:
 
 ```bash
 git switch main
-```
-
-Pull the latest changes:
-
-```bash
 git pull origin main
 ```
 
-You can now delete the local development branch if it is no longer needed:
+Synchronize the environment in case the merged changes include dependency updates:
 
 ```bash
-git branch -d feature/dem-processing
+uv sync --all-extras
 ```
 
-The remote branch can also be deleted from GitHub after the Pull Request has been merged, provided no further work is needed on it.
+Optionally delete the local development branch once it is no longer needed:
 
-For your next contribution, always start from the latest `main` branch and create a new development branch.
+```bash
+git branch -d feature/short-description
+```
 
-## 16. Reporting Issues and Suggesting Improvements
+The remote branch can also be deleted on GitHub after merging, provided no further work is needed on it.
 
-If you encounter a bug, unexpected numerical behaviour, installation problem, or documentation error, please report it through the GitHub Issues page:
+For the next contribution, always start from the latest `main` branch and create a new development branch.
 
-https://github.com/birajborgohain/thermoexhume/issues
+## 16. Reporting issues and suggesting improvements
 
-When reporting an issue, include:
+Report bugs, unexpected numerical behaviour, installation problems, and documentation errors through GitHub Issues:
+
+<https://github.com/birajborgohain/thermoexhume/issues>
+
+Include:
 
 - A clear description of the problem.
-- Steps required to reproduce the issue.
+- Steps to reproduce it.
 - Relevant error messages or traceback.
 - Python and ThermoExhume versions.
 - Operating system and environment information.
 - A minimal example or input dataset, where possible.
 - Expected and actual behaviour.
 
-For scientific or numerical issues, also include relevant equations, parameter values, units, and references where appropriate.
+For scientific or numerical issues, also include relevant equations, parameter values, units, and references where appropriate. Do not include passwords, API keys, or other credentials in an issue. Check whether a similar issue has already been reported before opening a new one.
 
-Before opening a new issue, check whether a similar issue has already been reported.
+## 17. Branch management summary
 
-## 17. General Contribution Guidelines
+| Branch | Purpose |
+|---|---|
+| `main` | Stable, reviewed integration branch |
+| `feature/` | New functionality and Python modules |
+| `bugfix/` | Bug fixes and computational corrections |
+| `docs/` | Documentation and tutorial improvements |
+| `tests/` | New or improved automated tests |
+| `refactor/` | Code structure improvements |
 
-To maintain a reliable and reproducible scientific software package, contributors are expected to follow these principles:
+The `main` branch should contain reviewed and tested contributions. New functionality, bug fixes, tests, and documentation improvements should be developed in separate branches and submitted through Pull Requests.
+
+## 18. Quick reference: commands for a new contribution
+
+The following is a compact workflow for contributors who have already installed Git, Python, and `uv`.
+
+```bash
+# Clone the repository (first-time setup only)
+git clone https://github.com/birajborgohain/thermoexhume.git
+cd thermoexhume
+
+# Create/synchronize the project environment
+uv sync --all-extras
+
+# Update main before starting a new task
+git switch main
+git pull origin main
+uv sync --all-extras
+
+# Create and switch to a development branch
+git switch -c feature/short-description
+
+# Develop code, tests, and documentation...
+
+# Add a dependency if the feature requires one
+uv add package-name
+
+# Or add development-only / optional dependencies
+uv add --dev package-name
+uv add --optional notebooks package-name
+
+# Synchronize and test
+uv sync --all-extras
+uv run pytest
+uv run ruff check .
+
+# Review changes
+git status
+git diff
+git diff -- pyproject.toml uv.lock
+
+# Stage relevant files and commit
+git add relevant/files
+git commit -m "Describe the contribution"
+
+# Push the branch
+git push -u origin feature/short-description
+
+# Open a Pull Request on GitHub:
+# feature/short-description -> main
+
+# After the PR is merged, update the local main branch
+git switch main
+git pull origin main
+uv sync --all-extras
+```
+
+## 19. General contribution principles
+
+To maintain reliable and reproducible scientific software:
 
 1. **Use development branches:** Do not develop directly on `main`.
 2. **Keep contributions focused:** Each branch and Pull Request should address a clearly defined task.
 3. **Test your code:** Run appropriate tests before submitting changes.
 4. **Document scientific methods:** Explain equations, assumptions, units, and references.
-5. **Maintain reproducibility:** Avoid undocumented changes to scientific parameters and numerical methods.
-6. **Communicate clearly:** Describe your contribution and respond to review comments.
+5. **Maintain reproducibility:** Keep dependency declarations and `uv.lock` synchronized.
+6. **Communicate clearly:** Describe contributions and respond to review comments.
 7. **Avoid unrelated changes:** Do not include unrelated modifications in a Pull Request.
-8. **Respect the review process:** The project maintainer is responsible for reviewing and merging contributions into `main`.
-
-## 18. Branch Management Summary
-
-The following table summarises the recommended Git workflow.
-
-| Branch | Purpose |
-|---|---|
-| `main` | Stable and tested version of ThermoExhume |
-| `feature/` | Development of new functionality and Python modules |
-| `bugfix/` | Fixing bugs and computational errors |
-| `docs/` | Documentation and tutorial improvements |
-| `tests/` | Adding or improving automated tests |
-| `refactor/` | Improving existing code structure |
-
-The `main` branch is the primary integration branch and should contain only reviewed and tested contributions.
-
-All new functionality, bug fixes, tests, and documentation improvements should be developed in separate branches and submitted through Pull Requests.
+8. **Protect credentials and data:** Never commit API keys, passwords, or private datasets.
+9. **Respect the review process:** The project maintainer is responsible for reviewing and merging contributions into `main`.
 
 ---
 
