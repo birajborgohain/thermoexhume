@@ -1,15 +1,22 @@
+
+# Python cache and compiled files
 __pycache__/
 *.py[cod]
 *.egg-info/
+
+# Build files
 dist/
 build/
 
+# Virtual environments
 .venv/
 venv/
 env/
 
+# Jupyter
 .ipynb_checkpoints/
 
+# GIS and DEM files
 *.tif
 *.tiff
 *.vrt
@@ -19,13 +26,24 @@ env/
 *.dbf
 *.prj
 
+# General local data directories
 data/
+
+# Track scientific datasets inside thermoexhume
+!src/thermoexhume/data/
+!src/thermoexhume/data/*.csv
+!src/thermoexhume/data/*.xlsx
+
+# Private credentials
+.env
+*.key
+src/thermoexhume/data/api_key_opentopography.txt
+
+# Generated outputs
 outputs/
 results/
 
-.env
-*.key
-
+# IDE and operating system files
 .vscode/
 .idea/
 .DS_Store
